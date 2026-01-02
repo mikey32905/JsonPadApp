@@ -1,0 +1,356 @@
+﻿<Window x:Class="JsonPad.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ref="clr-namespace:JsonPad.Helpers"
+        xmlns:local="clr-namespace:JsonPad"
+        mc:Ignorable="d"
+        Title="JsonPad - The Json File Creator"
+        Height="550" Width="780"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F5">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Text="{Binding TitleText}" 
+                   FontSize="24" FontWeight="Bold" 
+                   Foreground="#333" Margin="0,0,0,20"/>
+
+        <!-- Main Content Area -->
+        <Border Grid.Row="1" Background="White" 
+                CornerRadius="8" BorderBrush="#DDD" BorderThickness="1"
+                Padding="15">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Input Section -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,15">
+                    <Grid Margin="0,0,0,10">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBlock Grid.Column="0" FontSize="16" 
+                                   FontWeight="SemiBold" VerticalAlignment="Center">
+                            <Run x:Name="EditModeText" Text="{Binding InputSectionHeaderText}"/>
+                        </TextBlock>
+
+                        <Button x:Name="CancelEditButton" Grid.Column="2"
+                                Content="Cancel Edit" Click="CancelEditButton_Click"
+                                Padding="10,5" Background="#757575" 
+                                Foreground="White" BorderThickness="0"
+                                Cursor="Hand" FontSize="11" Visibility="Collapsed">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        CornerRadius="3" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#616161"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                    </Grid>
+                    
+                   
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Key" 
+                                   Margin="0,0,10,5" Foreground="#666"/>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Margin="0,0,10,5">
+                            <TextBlock Text="Value" Foreground="#666"/>
+                            <TextBlock Text=" (JSON format: use [] for arrays, {} for objects)" 
+                                       Foreground="#999" FontSize="11" Margin="5,0,0,0"/>
+                        </StackPanel>
+
+                        <TextBox x:Name="KeyTextBox" Grid.Row="1" Grid.Column="0"
+                                 Padding="8" Margin="0,0,10,0" FontSize="14"
+                                 KeyDown="KeyTextBox_KeyDown"
+                                 Text="{Binding EnteredKeyText}"
+                                 ref:FocusExtension.IsFocused="{Binding WasKeyTextboxFocused,
+                                                Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 BorderBrush="#CCC" BorderThickness="1"/>
+
+                        <TextBox x:Name="ValueTextBox" Grid.Row="1" Grid.Column="1"
+                                 Padding="8" Margin="0,0,10,0" FontSize="14"
+                                 KeyDown="ValueTextBox_KeyDown"
+                                 TextChanged="ValueTextBox_TextChanged"
+                                 Text="{Binding EnteredValueText}"
+                                 ref:FocusExtension.IsFocused="{Binding WasValueTextboxFocused,
+                                                Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 BorderBrush="#CCC" BorderThickness="1"/>
+
+                        <Button x:Name="AddButton" Grid.Row="1" Grid.Column="2"
+                                Content="Add Item" Click="AddButton_Click"
+                                Padding="15,8" Background="#4CAF50" 
+                                ref:FocusExtension.IsFocused="{Binding WasValueTextboxFocused,
+                                                Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Foreground="White" BorderThickness="0"
+                                Cursor="Hand" FontWeight="SemiBold">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#45A049"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <TextBlock x:Name="ValueTypeHint" Grid.Row="2" Grid.Column="1" 
+                                   Margin="0,3,10,0" FontSize="11" Foreground="#2196F3"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding ValueTypeHintText}"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Items List -->
+                <Border Grid.Row="1" BorderBrush="#EEE" 
+                        BorderThickness="1" CornerRadius="4">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ListView x:Name="JsonItemsListView" 
+                                  BorderThickness="0" Background="Transparent"
+                                  MouseDoubleClick="JsonItemsListView_MouseDoubleClick"
+                                  ItemsSource="{Binding JsonItems}">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Key" Width="200">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Key}" 
+                                                         FontWeight="SemiBold"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Value" Width="300">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Value}"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="" Width="60">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button x:Name="EditButton"
+                                                        Content="Edit" 
+                                                        Click="EditButton_Click"
+                                                        Tag="{Binding}"
+                                                        Background="#F44336" 
+                                                        Foreground="White"
+                                                        BorderThickness="0"
+                                                        Padding="8,4" Cursor="Hand"
+                                                        FontSize="11">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="Button">
+                                                                        <Border Background="{TemplateBinding Background}"
+                                                                                CornerRadius="3" 
+                                                                                Padding="{TemplateBinding Padding}">
+                                                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                                                            VerticalAlignment="Center"/>
+                                                                        </Border>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Background" Value="#DA190B"/>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="" Width="70">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button x:Name="RemoveButton"
+                                                        Content="Remove" 
+                                                        Click="RemoveButton_Click"
+                                                        Tag="{Binding}"
+                                                        Background="#F44336" 
+                                                        Foreground="White"
+                                                        BorderThickness="0"
+                                                        Padding="8,4" Cursor="Hand"
+                                                        FontSize="11">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="Button">
+                                                                        <Border Background="{TemplateBinding Background}"
+                                                                                CornerRadius="3" 
+                                                                                Padding="{TemplateBinding Padding}">
+                                                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                                                            VerticalAlignment="Center"/>
+                                                                        </Border>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Background" Value="#DA190B"/>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Action Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" 
+                    HorizontalAlignment="Right" Margin="0,20,0,10">
+            <Button x:Name="LoadButton" Content="Load JSON File" 
+                    Click="LoadButton_Click"
+                    Padding="20,10" Margin="0,0,10,0"
+                    Background="#9C27B0" Foreground="White"
+                    BorderThickness="0" Cursor="Hand" FontWeight="SemiBold">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#7B1FA2"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button x:Name="ClearButton" Content="Clear All" 
+                    Click="ClearButton_Click"
+                    Padding="20,10" Margin="0,0,10,0"
+                    Background="#FF9800" Foreground="White"
+                    BorderThickness="0" Cursor="Hand" FontWeight="SemiBold">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F57C00"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button x:Name="SaveButton" Content="Save JSON File" 
+                    Click="SaveButton_Click"
+                    Padding="20,10" Background="#2196F3" 
+                    Foreground="White" BorderThickness="0"
+                    Cursor="Hand" FontWeight="SemiBold">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1976D2"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="3" Background="#E3F2FD" 
+                CornerRadius="4" Padding="10,8">
+            <TextBlock x:Name="StatusTextBlock" 
+                       Text="{Binding CurrentStatusText}" 
+                       Foreground="#1976D2" FontSize="12"/>
+        </Border>
+
+    </Grid>
+</Window>
